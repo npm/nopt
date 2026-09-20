@@ -39,6 +39,39 @@ test('Empty String should not be true when type is single item Array', () => {
   assert.deepStrictEqual(parsed.foo, '')
 })
 
+// https://github.com/npm/nopt/issues/38
+test('clean preserves space and tab string values', () => {
+  const space = { indent_char: ' ' }
+  nopt.clean(space, { indent_char: String })
+  assert.strictEqual(space.indent_char, ' ')
+
+  const tab = { indent_char: '\t' }
+  nopt.clean(tab, { indent_char: String })
+  assert.strictEqual(tab.indent_char, '\t')
+
+  const underscore = { indent_char: '_' }
+  nopt.clean(underscore, { indent_char: String })
+  assert.strictEqual(underscore.indent_char, '_')
+})
+
+test('clean still trims surrounding whitespace from non-empty values', () => {
+  const str = { key: '  hello  ' }
+  nopt.clean(str, { key: String })
+  assert.strictEqual(str.key, 'hello')
+
+  const bool = { key: '  true  ' }
+  nopt.clean(bool, { key: Boolean })
+  assert.strictEqual(bool.key, true)
+})
+
+test('argv space and tab string values are preserved', () => {
+  const parsedSpace = nopt({ indent_char: String }, {}, ['--indent_char', ' '], 0)
+  assert.strictEqual(parsedSpace.indent_char, ' ')
+
+  const parsedTab = nopt({ indent_char: String }, {}, ['--indent_char', '\t'], 0)
+  assert.strictEqual(parsedTab.indent_char, '\t')
+})
+
 test('~ path is resolved to ' + (isWin ? '%USERPROFILE%' : '$HOME'), () => {
   const path = require('path')
   const the = isWin
