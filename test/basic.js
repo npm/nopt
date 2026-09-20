@@ -33,6 +33,30 @@ test('Empty String should not swallow next flag', () => {
   assert.deepStrictEqual(parsed.foo, '')
 })
 
+// https://github.com/npm/nopt/issues/80
+test('String option keeps dash-prefixed value that contains spaces', () => {
+  const parsed = nopt(
+    { options: String },
+    {},
+    ['foo', 'bar', '--options', '--split 2 --random'],
+    0
+  )
+  assert.deepStrictEqual(parsed.options, '--split 2 --random')
+  assert.deepStrictEqual(parsed.argv.remain, ['foo', 'bar'])
+  assert.strictEqual(parsed['split 2 --random'], undefined)
+})
+
+test('String option still leaves next flag when value is option-like without spaces', () => {
+  const parsed = nopt(
+    { options: String, other: String },
+    {},
+    ['--options', '--other', 'value'],
+    0
+  )
+  assert.deepStrictEqual(parsed.options, '')
+  assert.deepStrictEqual(parsed.other, 'value')
+})
+
 // https://github.com/npm/nopt/issues/66
 test('Empty String should not be true when type is single item Array', () => {
   const parsed = nopt({ foo: [String] }, {}, ['--foo'], 0)
