@@ -39,6 +39,37 @@ test('Empty String should not be true when type is single item Array', () => {
   assert.deepStrictEqual(parsed.foo, '')
 })
 
+// https://github.com/npm/nopt/issues/79
+test('--no- sets a String option to null, not the string false', () => {
+  const parsed = nopt({ myParam: String }, {}, ['--no-myParam'], 0)
+  assert.strictEqual(parsed.myParam, null)
+})
+
+// https://github.com/npm/nopt/issues/79
+test('--no- String is distinct from passing the string false', () => {
+  const noFlag = nopt({ myParam: String }, {}, ['--no-myParam'], 0)
+  const falseArg = nopt({ myParam: String }, {}, ['--myParam', 'false'], 0)
+  assert.strictEqual(noFlag.myParam, null)
+  assert.strictEqual(falseArg.myParam, 'false')
+})
+
+// https://github.com/npm/nopt/issues/79
+test('--no- with [String, null] stays null through clean/validate', () => {
+  const parsed = nopt({ myParam: [String, null] }, {}, ['--no-myParam'], 0)
+  assert.strictEqual(parsed.myParam, null)
+})
+
+// https://github.com/npm/nopt/issues/79
+test('clean() does not stringify --no- false/null for String typeDefs', () => {
+  const fromFalse = { myParam: false }
+  nopt.clean(fromFalse, { myParam: String })
+  assert.strictEqual(fromFalse.myParam, null)
+
+  const fromNull = { myParam: null }
+  nopt.clean(fromNull, { myParam: String })
+  assert.strictEqual(fromNull.myParam, null)
+})
+
 test('~ path is resolved to ' + (isWin ? '%USERPROFILE%' : '$HOME'), () => {
   const path = require('path')
   const the = isWin
@@ -233,7 +264,7 @@ test('other tests', () => {
       { t: ['foo'] },
       []],
     ['--no-t',
-      { t: ['false'] },
+      { t: [null] },
       []],
     ['-no-no-t',
       { t: ['true'] },
