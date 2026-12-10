@@ -416,3 +416,28 @@ test('no args', (t) => {
   process.argv = ['', '', 'a']
   assert.deepStrictEqual(nopt(), { argv: { remain: ['a'], cooked: ['a'], original: ['a'] } })
 })
+
+// a String value given with `=` is the value, even when it starts with a dash
+test('a String value starting with a dash is kept when given with =', () => {
+  const parsed = nopt({ key: String }, {}, ['--key=-5'], 0)
+  assert.deepStrictEqual(parsed.key, '-5')
+  assert.strictEqual(parsed['5'], undefined)
+})
+
+test('a String value starting with -- is kept when given with =', () => {
+  const parsed = nopt({ key: String }, {}, ['--key=--other'], 0)
+  assert.deepStrictEqual(parsed.key, '--other')
+  assert.strictEqual(parsed.other, undefined)
+})
+
+test('a String value starting with a dash is kept through a shorthand', () => {
+  const parsed = nopt({ key: String }, { k: ['--key'] }, ['-k=-5'], 0)
+  assert.deepStrictEqual(parsed.key, '-5')
+  assert.strictEqual(parsed['5'], undefined)
+})
+
+test('a multi-token shorthand keeps the = value as a separate token', () => {
+  const parsed = nopt({ bar: Number }, { b7: ['--bar', '7'] }, ['-b7=x'], 0)
+  assert.deepStrictEqual(parsed.bar, 7)
+  assert.deepStrictEqual(parsed.argv.remain, ['x'])
+})
