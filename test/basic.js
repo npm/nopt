@@ -366,6 +366,15 @@ test('custom normal abbrevHandler', t => {
   nopt({ shorthand: Boolean }, {}, ['--short', 'true'], 0)
 })
 
+test('combined shorthands split string expansions and preserve array arguments', () => {
+  const types = { loglevel: String, name: String }
+  const shorthands = { s: '--loglevel silent', n: ['--name', 'Mr. Foo'] }
+  const parsed = nopt(types, shorthands, ['-sn'], 0)
+  assert.deepStrictEqual(parsed.argv.cooked, ['--loglevel', 'silent', '--name', 'Mr. Foo'])
+  assert.strictEqual(parsed.loglevel, 'silent')
+  assert.strictEqual(parsed.name, 'Mr. Foo')
+})
+
 test('custom shorthand abbrevHandler', t => {
   t.after(() => {
     delete nopt.abbrevHandler
